@@ -7,7 +7,7 @@ class ApiConfig {
   static const environment = ApiEnvironment.live;
 
   static const localBaseUrl = 'http://127.0.0.1:8000/api/v1';
-  static const liveBaseUrl = 'http://140.245.23.252:8080/api/v1';
+  static const liveBaseUrl = 'https://api.jatinc.dpdns.org/api/v1';
 
   static const baseUrl = environment == ApiEnvironment.local
       ? localBaseUrl
