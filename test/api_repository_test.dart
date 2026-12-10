@@ -29,7 +29,7 @@ Map<String, dynamic> portfolioFixture() => {
 void main() {
   test('API configuration exposes the local and live server URLs', () {
     expect(ApiConfig.localBaseUrl, 'http://127.0.0.1:8000/api/v1');
-    expect(ApiConfig.liveBaseUrl, 'http://140.245.23.252:8080/api/v1');
+    expect(ApiConfig.liveBaseUrl, 'https://api.jatinc.dpdns.org/api/v1');
     expect(ApiConfig.baseUrl, ApiConfig.liveBaseUrl);
   });
 
