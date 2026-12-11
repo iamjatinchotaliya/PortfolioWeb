@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import '../../../core/constants/app_constants.dart';
+import '../../../core/utils/icon_helper.dart';
 import '../../../core/utils/responsive_helper.dart';
 import '../../../data/models/skill.dart';
 import '../../providers/filter_provider.dart';
@@ -13,25 +14,6 @@ class SkillsSection extends StatelessWidget {
   final List<SkillCategory> skillCategories;
 
   const SkillsSection({super.key, required this.skillCategories});
-
-  FaIconData _getCategoryIcon(String iconName) {
-    switch (iconName.toLowerCase()) {
-      case 'web':
-        return FontAwesomeIcons.laptopCode;
-      case 'backend':
-        return FontAwesomeIcons.server;
-      case 'mobile':
-        return FontAwesomeIcons.mobileScreen;
-      case 'tools':
-        return FontAwesomeIcons.screwdriverWrench;
-      case 'database':
-        return FontAwesomeIcons.database;
-      case 'cloud':
-        return FontAwesomeIcons.cloud;
-      default:
-        return FontAwesomeIcons.code;
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -196,7 +178,7 @@ class SkillsSection extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             FaIcon(
-              _getCategoryIcon(category.icon),
+              IconHelper.category(category.name),
               size: 18,
               color: isSelected
                   ? Colors.white
@@ -238,6 +220,7 @@ class SkillsSection extends StatelessWidget {
         );
         final currentIndex = selectedIndex == -1 ? 0 : selectedIndex;
         final selectedCategory = categories[currentIndex];
+        final hasLevels = selectedCategory.skills.any((skill) => skill.level > 0);
 
         return AnimationLimiter(
           child: GridView.builder(
@@ -246,9 +229,9 @@ class SkillsSection extends StatelessWidget {
             physics: const NeverScrollableScrollPhysics(),
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: isMobile ? 1 : (isTablet ? 2 : 3),
-              crossAxisSpacing: 24,
-              mainAxisSpacing: 24,
-              childAspectRatio: isMobile ? 2.5 : 3,
+              crossAxisSpacing: 16,
+              mainAxisSpacing: 16,
+              mainAxisExtent: hasLevels ? 148 : 96,
             ),
             itemCount: selectedCategory.skills.length,
             itemBuilder: (context, index) {
@@ -288,7 +271,7 @@ class SkillsSection extends StatelessWidget {
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: FaIcon(
-                  FontAwesomeIcons.code,
+                  IconHelper.skill(skill.name),
                   size: 20,
                   color: _parseColor(skill.color, context),
                 ),
@@ -297,6 +280,8 @@ class SkillsSection extends StatelessWidget {
               Expanded(
                 child: Text(
                   skill.name,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),

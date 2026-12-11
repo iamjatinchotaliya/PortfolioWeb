@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import '../../../core/constants/app_constants.dart';
+import '../../../core/utils/icon_helper.dart';
 import '../../../core/utils/responsive_helper.dart';
 import '../../../data/models/project.dart';
 import '../common/animated_card.dart';
@@ -215,9 +216,9 @@ class _ProjectsSectionState extends State<ProjectsSection> {
         physics: const NeverScrollableScrollPhysics(),
         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: isMobile ? 1 : (isTablet ? 2 : 3),
-          crossAxisSpacing: 24,
-          mainAxisSpacing: 24,
-          childAspectRatio: isMobile ? 0.85 : 0.75,
+          crossAxisSpacing: 20,
+          mainAxisSpacing: 20,
+          mainAxisExtent: isMobile ? 540 : 520,
         ),
         itemCount: filteredProjects.length,
         itemBuilder: (context, index) {
@@ -239,7 +240,9 @@ class _ProjectsSectionState extends State<ProjectsSection> {
   }
 
   Widget _buildProjectCard(BuildContext context, Project project) {
+    final isMobile = ResponsiveHelper.isMobile(context);
     return AnimatedCard(
+      padding: EdgeInsets.zero,
       onTap: () {
         // Navigate to project detail page or show dialog
         _showProjectDetails(context, project);
@@ -248,8 +251,8 @@ class _ProjectsSectionState extends State<ProjectsSection> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Project Image
-          Expanded(
-            flex: 5,
+          SizedBox(
+            height: isMobile ? 168 : 180,
             child: Stack(
               children: [
                 Container(
@@ -272,7 +275,7 @@ class _ProjectsSectionState extends State<ProjectsSection> {
                   ),
                   child: Center(
                     child: FaIcon(
-                      FontAwesomeIcons.laptop,
+                      IconHelper.project(project.technologies),
                       size: 48,
                       color: Theme.of(
                         context,
@@ -353,13 +356,11 @@ class _ProjectsSectionState extends State<ProjectsSection> {
           ),
 
           // Content
-          Expanded(
-            flex: 6,
-            child: Padding(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
                   // Category Badge
                   Container(
                     padding: const EdgeInsets.symmetric(
@@ -392,21 +393,34 @@ class _ProjectsSectionState extends State<ProjectsSection> {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  const SizedBox(height: 8),
-
-                  // Subtitle
-                  Text(
-                    project.subtitle,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Theme.of(
-                        context,
-                      ).colorScheme.onSurface.withOpacity(0.6),
-                      height: 1.4,
+                  if (project.subtitle.trim().isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      project.subtitle,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.onSurface.withOpacity(0.6),
+                        height: 1.4,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const Spacer(),
+                  ] else ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      project.description,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.onSurface.withOpacity(0.6),
+                        height: 1.4,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                  const SizedBox(height: 12),
 
                   // Technologies
                   Wrap(
@@ -440,7 +454,6 @@ class _ProjectsSectionState extends State<ProjectsSection> {
                   ProjectLinks(project: project, compact: true),
                 ],
               ),
-            ),
           ),
         ],
       ),
@@ -463,13 +476,22 @@ class _ProjectsSectionState extends State<ProjectsSection> {
   void _showProjectDetails(BuildContext context, Project project) {
     showDialog(
       context: context,
-      builder: (context) => Dialog(
-        backgroundColor: Theme.of(context).colorScheme.surface,
+      builder: (dialogContext) {
+        final isMobile = ResponsiveHelper.isMobile(dialogContext);
+        return Dialog(
+        backgroundColor: Theme.of(dialogContext).colorScheme.surface,
+        insetPadding: EdgeInsets.symmetric(
+          horizontal: isMobile ? 12 : 40,
+          vertical: 24,
+        ),
         child: Container(
-          constraints: const BoxConstraints(maxWidth: 800, maxHeight: 600),
+          constraints: BoxConstraints(
+            maxWidth: 800,
+            maxHeight: MediaQuery.sizeOf(dialogContext).height * 0.86,
+          ),
           child: SingleChildScrollView(
             child: Padding(
-              padding: const EdgeInsets.all(32),
+              padding: EdgeInsets.all(isMobile ? 16 : 32),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
@@ -609,7 +631,8 @@ class _ProjectsSectionState extends State<ProjectsSection> {
             ),
           ),
         ),
-      ),
+        );
+      },
     );
   }
 

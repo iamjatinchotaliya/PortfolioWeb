@@ -50,7 +50,10 @@ class ProjectDetailPage extends ConsumerWidget {
         data: (project) => project == null
             ? const Center(child: Text('Project not found.'))
             : SingleChildScrollView(
-                padding: const EdgeInsets.all(24),
+                padding: EdgeInsets.symmetric(
+                  horizontal: MediaQuery.sizeOf(context).width < 600 ? 16 : 24,
+                  vertical: 24,
+                ),
                 child: Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 900),
@@ -59,13 +62,21 @@ class ProjectDetailPage extends ConsumerWidget {
                       children: [
                         Text(
                           project.title,
-                          style: Theme.of(context).textTheme.headlineLarge,
+                          style: Theme.of(context).textTheme.headlineMedium,
                         ),
-                        const SizedBox(height: 16),
-                        Text(
-                          project.subtitle,
-                          style: Theme.of(context).textTheme.titleLarge,
-                        ),
+                        if (project.subtitle.trim().isNotEmpty) ...[
+                          const SizedBox(height: 16),
+                          Text(
+                            project.subtitle,
+                            style: Theme.of(context).textTheme.titleLarge,
+                          ),
+                        ] else if (project.description.trim().isNotEmpty) ...[
+                          const SizedBox(height: 16),
+                          Text(
+                            project.description,
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                        ],
                         const SizedBox(height: 24),
                         if (project.image.isNotEmpty) ...[
                           Image.network(

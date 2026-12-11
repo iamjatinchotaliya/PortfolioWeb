@@ -184,15 +184,17 @@ class _FlipCard3DState extends State<FlipCard3D>
                     size: 16,
                     color: Theme.of(context).colorScheme.primary,
                   ),
-                  const SizedBox(width: 4),
-                  Text(
-                    'Tap for 3D',
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurface,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
+                  if (widget.width >= 220) ...[
+                    const SizedBox(width: 4),
+                    Text(
+                      'Tap for 3D',
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurface,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
-                  ),
+                  ],
                 ],
               ),
             ),

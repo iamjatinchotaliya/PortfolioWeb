@@ -48,7 +48,10 @@ class BlogDetailPage extends ConsumerWidget {
         data: (post) => post == null
             ? const Center(child: Text('Blog post not found.'))
             : SingleChildScrollView(
-                padding: const EdgeInsets.all(24),
+                padding: EdgeInsets.symmetric(
+                  horizontal: MediaQuery.sizeOf(context).width < 600 ? 16 : 24,
+                  vertical: 24,
+                ),
                 child: Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 800),
@@ -57,7 +60,7 @@ class BlogDetailPage extends ConsumerWidget {
                       children: [
                         Text(
                           post.title,
-                          style: Theme.of(context).textTheme.headlineLarge,
+                          style: Theme.of(context).textTheme.headlineMedium,
                         ),
                         const SizedBox(height: 12),
                         Text(

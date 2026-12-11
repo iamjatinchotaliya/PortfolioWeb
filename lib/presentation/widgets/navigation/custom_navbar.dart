@@ -43,7 +43,7 @@ class _CustomNavBarState extends State<CustomNavBar> {
 
   @override
   Widget build(BuildContext context) {
-    final isMobile = ResponsiveHelper.isMobile(context);
+    final useCompactNav = ResponsiveHelper.useCompactNav(context);
 
     return ClipRect(
       child: BackdropFilter(
@@ -87,12 +87,22 @@ class _CustomNavBarState extends State<CustomNavBar> {
                   )
                 : null,
             child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: ResponsiveHelper.isMobile(context) ? 16 : 48),
+              padding: EdgeInsets.symmetric(
+                horizontal: ResponsiveHelper.isMobile(context) ? 12 : 32,
+              ),
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  _buildLogo(),
-                  if (!isMobile) ...[_buildNavItems(), _buildActions()] else _buildMobileMenu(),
+                  Flexible(child: _buildLogo()),
+                  if (!useCompactNav) ...[
+                    const Spacer(),
+                    _buildNavItems(),
+                    const SizedBox(width: 8),
+                    _buildActions(),
+                  ] else ...[
+                    const Spacer(),
+                    _buildActions(),
+                    _buildMobileMenu(),
+                  ],
                 ],
               ),
             ),
@@ -124,7 +134,13 @@ class _CustomNavBarState extends State<CustomNavBar> {
               ),
             ),
             const SizedBox(width: 12),
-            Text('Portfolio', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
+            Flexible(
+              child: Text(
+                'Portfolio',
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+              ),
+            ),
           ],
         ),
       ),
@@ -143,10 +159,11 @@ class _CustomNavBarState extends State<CustomNavBar> {
     ];
 
     return Row(
+      mainAxisSize: MainAxisSize.min,
       children: navItems
           .map(
             (item) => Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: const EdgeInsets.symmetric(horizontal: 10),
               child: _NavItem(label: item['label']!, isActive: _activeSection == item['id'], onTap: () => widget.onNavItemTap(item['id']!)),
             ),
           )
@@ -315,14 +332,14 @@ class _NavItemState extends State<_NavItem> {
   }
 }
 
-class _MobileMenuSheet extends StatelessWidget {
+class _MobileMenuSheet extends ConsumerWidget {
   final Function(String) onNavItemTap;
   final String activeSection;
 
   const _MobileMenuSheet({required this.onNavItemTap, required this.activeSection});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final navItems = [
       {'id': AppConstants.homeSectionId, 'label': 'Home', 'icon': Icons.home},
       {'id': AppConstants.aboutSectionId, 'label': 'About', 'icon': Icons.person},
@@ -333,12 +350,14 @@ class _MobileMenuSheet extends StatelessWidget {
       {'id': AppConstants.contactSectionId, 'label': 'Contact', 'icon': Icons.mail},
     ];
 
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 24),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: navItems
-            .map(
+    final isDark = ref.watch(themeProvider) == ThemeMode.dark;
+    return SafeArea(
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ...navItems.map(
               (item) => ListTile(
                 leading: Icon(item['icon'] as IconData, color: activeSection == item['id'] ? Theme.of(context).colorScheme.primary : null),
                 title: Text(
@@ -353,8 +372,15 @@ class _MobileMenuSheet extends StatelessWidget {
                   onNavItemTap(item['id'] as String);
                 },
               ),
-            )
-            .toList(),
+            ),
+            const Divider(),
+            ListTile(
+              leading: Icon(isDark ? Icons.nights_stay : Icons.wb_sunny),
+              title: Text(isDark ? 'Dark theme' : 'Light theme'),
+              onTap: () => ref.read(themeProvider.notifier).toggleTheme(),
+            ),
+          ],
+        ),
       ),
     );
   }

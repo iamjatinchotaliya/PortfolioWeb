@@ -43,12 +43,12 @@ class PortfolioApiMapper {
         Stat(
           label: 'Projects',
           value: _records(portfolio, 'projects').length.toString(),
-          icon: 'code',
+          icon: 'projects',
         ),
         Stat(
           label: 'Skills',
           value: _records(portfolio, 'skills').length.toString(),
-          icon: 'code',
+          icon: 'skills',
         ),
       ],
     );

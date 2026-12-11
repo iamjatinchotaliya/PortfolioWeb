@@ -20,6 +20,10 @@ class AboutSection extends StatelessWidget {
         return FontAwesomeIcons.briefcase;
       case 'code':
         return FontAwesomeIcons.code;
+      case 'projects':
+        return FontAwesomeIcons.folderOpen;
+      case 'skills':
+        return FontAwesomeIcons.layerGroup;
       case 'people':
         return FontAwesomeIcons.users;
       case 'commit':
@@ -273,13 +277,20 @@ class AboutSection extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(8),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          FaIcon(icon, size: 16, color: Theme.of(context).colorScheme.primary),
-          const SizedBox(width: 8),
-          Text(text, style: Theme.of(context).textTheme.bodyMedium),
-        ],
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: MediaQuery.sizeOf(context).width - 64,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            FaIcon(icon, size: 16, color: Theme.of(context).colorScheme.primary),
+            const SizedBox(width: 8),
+            Flexible(
+              child: Text(text, style: Theme.of(context).textTheme.bodyMedium),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -292,10 +303,12 @@ class AboutSection extends StatelessWidget {
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: isMobile ? 2 : 4,
-          crossAxisSpacing: 24,
-          mainAxisSpacing: 24,
-          childAspectRatio: isMobile ? 1.2 : 1.5,
+          crossAxisCount: isMobile
+              ? 2
+              : (personalInfo.stats.length >= 4 ? 4 : personalInfo.stats.length.clamp(1, 3)),
+          crossAxisSpacing: 16,
+          mainAxisSpacing: 16,
+          mainAxisExtent: isMobile ? 196 : 188,
         ),
         itemCount: personalInfo.stats.length,
         itemBuilder: (context, index) {
@@ -307,32 +320,40 @@ class AboutSection extends StatelessWidget {
             child: ScaleAnimation(
               child: FadeInAnimation(
                 child: AnimatedCard(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 16,
+                  ),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       FaIcon(
                         _getStatIcon(stat.icon),
-                        size: 32,
+                        size: 28,
                         color: Theme.of(context).colorScheme.primary,
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 10),
                       Text(
                         stat.value,
-                        style: Theme.of(context).textTheme.headlineMedium
+                        style: Theme.of(context).textTheme.headlineSmall
                             ?.copyWith(
                               fontWeight: FontWeight.bold,
+                              height: 1.1,
                               color: Theme.of(context).colorScheme.primary,
                             ),
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 6),
                       Text(
                         stat.label,
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          height: 1.3,
                           color: Theme.of(
                             context,
                           ).colorScheme.onSurface.withOpacity(0.7),
                         ),
                         textAlign: TextAlign.center,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ],
                   ),

@@ -28,9 +28,10 @@ class AppConstants {
   static const String contactSectionId = 'contact';
 
   // Breakpoints (matching responsive_framework defaults)
-  static const double mobileBreakpoint = 450;
-  static const double tabletBreakpoint = 800;
-  static const double desktopBreakpoint = 1000;
+  static const double mobileBreakpoint = 600;
+  static const double tabletBreakpoint = 1024;
+  static const double desktopBreakpoint = 1024;
+  static const double navBreakpoint = 1200;
   static const double largeDesktopBreakpoint = 1920;
 
   // Max Content Width

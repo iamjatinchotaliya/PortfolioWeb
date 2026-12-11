@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import '../../../core/constants/app_constants.dart';
+import '../../../core/utils/icon_helper.dart';
 import '../../../core/utils/responsive_helper.dart';
 import '../../../core/utils/url_helper.dart';
 import '../../../data/models/contact.dart';
@@ -34,32 +35,21 @@ class _ContactSectionState extends ConsumerState<ContactSection> {
     super.dispose();
   }
 
-  FaIconData _getContactIcon(String iconName) {
-    switch (iconName.toLowerCase()) {
-      case 'email':
-        return FontAwesomeIcons.envelope;
-      case 'phone':
-        return FontAwesomeIcons.phone;
-      case 'location':
-        return FontAwesomeIcons.locationDot;
-      case 'linkedin':
-        return FontAwesomeIcons.linkedin;
-      case 'github':
-        return FontAwesomeIcons.github;
-      case 'twitter':
-      case 'x':
-        return FontAwesomeIcons.xTwitter;
-      case 'instagram':
-        return FontAwesomeIcons.instagram;
-      case 'facebook':
-        return FontAwesomeIcons.facebook;
-      case 'dribbble':
-        return FontAwesomeIcons.dribbble;
-      case 'medium':
-        return FontAwesomeIcons.medium;
-      default:
-        return FontAwesomeIcons.circleInfo;
-    }
+  FaIconData _getContactIcon(String iconName) => IconHelper.social(iconName);
+
+  Widget _fieldIcon(FaIconData icon, {bool alignTop = false}) {
+    final glyph = Icon(icon.data, size: 18);
+    if (!alignTop) return glyph;
+    // widthFactor keeps the icon from taking the whole field, which otherwise
+    // wraps each typed character into a one-letter column.
+    return Align(
+      alignment: Alignment.topCenter,
+      widthFactor: 1,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 16, 8, 0),
+        child: glyph,
+      ),
+    );
   }
 
   void _submitForm() {
@@ -162,7 +152,7 @@ class _ContactSectionState extends ConsumerState<ContactSection> {
               SizedBox(height: isMobile ? 40 : 60),
 
               // Main Content
-              isMobile
+              isMobile || ResponsiveHelper.isTablet(context)
                   ? _buildMobileLayout(context)
                   : _buildDesktopLayout(context),
             ],
@@ -212,7 +202,20 @@ class _ContactSectionState extends ConsumerState<ContactSection> {
     final primaryMethods = widget.contact.contactMethods
         .where((m) => m.primary)
         .toList();
-    final socialLinks = widget.contact.socialLinks;
+    final socialLinks = [
+      ...widget.contact.socialLinks,
+      if (!widget.contact.socialLinks.any(
+        (link) => link.platform.toLowerCase().contains('instagram'),
+      ))
+        const SocialLink(
+          id: 'instagram',
+          platform: 'Instagram',
+          username: 'jatinverse23',
+          url: 'https://www.instagram.com/jatinverse23/',
+          icon: 'instagram',
+          color: '',
+        ),
+    ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -326,7 +329,7 @@ class _ContactSectionState extends ConsumerState<ContactSection> {
         ref.watch(contactFormProvider).status == ContactFormStatus.submitting;
     return AnimatedCard(
       child: Padding(
-        padding: const EdgeInsets.all(32),
+        padding: EdgeInsets.all(ResponsiveHelper.isMobile(context) ? 16 : 28),
         child: Form(
           key: _formKey,
           child: Column(
@@ -347,7 +350,11 @@ class _ContactSectionState extends ConsumerState<ContactSection> {
                 decoration: InputDecoration(
                   labelText: 'Your Name *',
                   hintText: 'John Doe',
-                  prefixIcon: const FaIcon(FontAwesomeIcons.user, size: 18),
+                  prefixIcon: _fieldIcon(FontAwesomeIcons.user),
+                  prefixIconConstraints: const BoxConstraints(
+                    minWidth: 48,
+                    minHeight: 48,
+                  ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(
                       AppConstants.borderRadius,
@@ -371,7 +378,11 @@ class _ContactSectionState extends ConsumerState<ContactSection> {
                 decoration: InputDecoration(
                   labelText: 'Your Email *',
                   hintText: 'john@example.com',
-                  prefixIcon: const FaIcon(FontAwesomeIcons.envelope, size: 18),
+                  prefixIcon: _fieldIcon(FontAwesomeIcons.envelope),
+                  prefixIconConstraints: const BoxConstraints(
+                    minWidth: 48,
+                    minHeight: 48,
+                  ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(
                       AppConstants.borderRadius,
@@ -399,9 +410,10 @@ class _ContactSectionState extends ConsumerState<ContactSection> {
                 decoration: InputDecoration(
                   labelText: 'Subject *',
                   hintText: 'Project Inquiry',
-                  prefixIcon: const FaIcon(
-                    FontAwesomeIcons.paperclip,
-                    size: 18,
+                  prefixIcon: _fieldIcon(FontAwesomeIcons.pen),
+                  prefixIconConstraints: const BoxConstraints(
+                    minWidth: 48,
+                    minHeight: 48,
                   ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(
@@ -426,9 +438,9 @@ class _ContactSectionState extends ConsumerState<ContactSection> {
                 decoration: InputDecoration(
                   labelText: 'Message *',
                   hintText: 'Tell me about your project...',
-                  prefixIcon: const Padding(
-                    padding: EdgeInsets.only(bottom: 80),
-                    child: FaIcon(FontAwesomeIcons.message, size: 18),
+                  prefixIcon: _fieldIcon(
+                    FontAwesomeIcons.message,
+                    alignTop: true,
                   ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(
@@ -461,7 +473,7 @@ class _ContactSectionState extends ConsumerState<ContactSection> {
                             ),
                           ),
                         )
-                      : const FaIcon(FontAwesomeIcons.paperPlane, size: 18),
+                      : Icon(FontAwesomeIcons.paperPlane.data, size: 18),
                   label: Text(isSubmitting ? 'Sending...' : 'Send Message'),
                   style: ElevatedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(

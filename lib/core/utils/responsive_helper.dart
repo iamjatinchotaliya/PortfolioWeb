@@ -19,6 +19,11 @@ class ResponsiveHelper {
     return MediaQuery.of(context).size.width >= AppConstants.largeDesktopBreakpoint;
   }
 
+  /// Desktop nav links overflow below this width, so use the menu instead.
+  static bool useCompactNav(BuildContext context) {
+    return MediaQuery.sizeOf(context).width < AppConstants.navBreakpoint;
+  }
+
   static double getResponsiveValue({required BuildContext context, required double mobile, double? tablet, double? desktop, double? largeDesktop}) {
     if (isLargeDesktop(context) && largeDesktop != null) {
       return largeDesktop;
